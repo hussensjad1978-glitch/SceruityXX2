@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SceruityDevelopers | Certified Developer Exam</title>
+<style>
+:root{--bg:#04060c;--panel:#0b1220;--line:#16264a;--blue:#2f7bff;--cyan:#22d3ee;--violet:#8b5cf6;--green:#22c55e;--red:#ef4444;--amber:#f59e0b;--tx:#e6edff;--mut:#7f8db0}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--tx);font-family:"Segoe UI",Tahoma,system-ui,sans-serif;min-height:100vh;
+background-image:linear-gradient(rgba(47,123,255,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(47,123,255,.07) 1px,transparent 1px);background-size:38px 38px;animation:g 12s linear infinite}
+@keyframes g{to{background-position:38px 38px}}
+@media(prefers-reduced-motion:reduce){body{animation:none}.bar i{transition:none!important}}
+.wrap{max-width:860px;margin:0 auto;padding:18px 14px 60px}
+header{display:flex;align-items:center;gap:12px;padding:14px 0}
+.logo{width:44px;height:44px;border-radius:10px;background:linear-gradient(135deg,var(--blue),var(--violet));display:grid;place-items:center;font-weight:800;font-size:20px;box-shadow:0 0 24px rgba(47,123,255,.5)}
+h1{font-size:22px;margin:0;letter-spacing:.5px;direction:ltr}
+h1 b{color:var(--cyan)}
+.sub{color:var(--mut);font-size:13px}.lang{margin-inline-start:auto;background:var(--panel);border:1px solid var(--line);color:var(--cyan);border-radius:10px;padding:8px 14px;cursor:pointer;font:inherit;font-weight:700}
+nav{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 16px}
+nav button{background:var(--panel);border:1px solid var(--line);color:var(--mut);padding:9px 14px;border-radius:10px;cursor:pointer;font:inherit;font-size:14px}
+nav button.on{color:#fff;border-color:var(--blue);background:#0e2150;box-shadow:0 0 14px rgba(47,123,255,.35)}
+nav button:focus-visible,.btn:focus-visible,textarea:focus-visible,input:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+.card{background:linear-gradient(180deg,#0c1426,#080e1c);border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:14px}
+label{display:block;font-size:13px;color:var(--mut);margin:12px 0 6px}
+input,textarea{width:100%;background:#050a16;border:1px solid var(--line);color:var(--tx);border-radius:10px;padding:12px;font:inherit;font-size:15px}
+textarea{min-height:150px;resize:vertical;line-height:1.6}
+input:focus,textarea:focus{border-color:var(--blue)}
+.btn{background:linear-gradient(135deg,var(--blue),var(--violet));color:#fff;border:0;border-radius:10px;padding:12px 22px;font:inherit;font-weight:700;cursor:pointer;margin-top:14px}
+.btn:hover{filter:brightness(1.12)}
+.btn[disabled]{opacity:.4;cursor:not-allowed}
+.tag{display:inline-block;padding:3px 10px;border-radius:99px;font-size:12px;font-weight:700}
+.t-easy{background:#0f3d24;color:var(--green)}.t-med{background:#0e2a52;color:var(--cyan)}.t-hard{background:#47300a;color:var(--amber)}.t-ex{background:#471218;color:var(--red)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.clock{font-size:28px;font-weight:800;font-variant-numeric:tabular-nums;direction:ltr;color:var(--cyan)}
+.clock.low{color:var(--red);animation:p .6s infinite alternate}
+@keyframes p{to{opacity:.4}}
+.bar{height:6px;background:#0a1530;border-radius:9px;overflow:hidden;margin:10px 0 16px}
+.bar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--cyan),var(--blue));transition:width .25s linear}
+pre{direction:ltr;text-align:left;background:#050a16;border:1px solid var(--line);border-radius:10px;padding:12px;overflow-x:auto;font-size:13px;color:#9cc4ff}
+code{direction:ltr;background:#0a1530;padding:1px 6px;border-radius:5px;color:#9cc4ff}
+.q{font-size:16px;line-height:1.8}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:14px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;text-align:center}
+.stat b{display:block;font-size:26px;color:var(--cyan)}
+.stat span{font-size:12px;color:var(--mut)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:11px 12px;border-bottom:1px solid var(--line)}
+.row:last-child{border:0}
+.pct{font-weight:800;direction:ltr}
+.cert{color:var(--cyan)}.pass{color:var(--green)}.bad{color:var(--red)}
+.note{font-size:12.5px;color:var(--mut);line-height:1.7}
+.empty{color:var(--mut);text-align:center;padding:22px}
+.hide{display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><div class="logo">S</div><div><h1>Sceruity<b>Developers</b></h1><div class="sub" id="sub"></div></div><button class="lang" id="lg"></button></header>
+<nav id="nav"></nav>
+<main id="view"></main>
+</div>
+<script>
+"use strict";
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const LV={easy:{t:30,w:1,n:"سهل"},med:{t:50,w:2,n:"متوسط"},hard:{t:90,w:3,n:"صعب"},ex:{t:150,w:4,n:"صعب جداً"}};
+const COOL=10*60*1000,CERT=75,PASS=55;
+const PL=["CoreGuard","NexusRanks","VoidShop","SkyWars-X","EliteCrates","OmegaBank","PrisonPro","LuckyDrops"];
+/* بنك الأسئلة: k = مجموعات كلمات مفتاحية (كل مجموعة = نقطة) */
+const Q=[
+{l:"easy",q:"شنو أهم 3 حقول إجبارية داخل ملف <code>plugin.yml</code> لبلقن اسمه {pl}؟",k:[/\bname\b/,/\bversion\b/,/\bmain\b/]},
+{l:"easy",q:"كيف تسجل كلاس Listener داخل <code>onEnable</code> ووشنو الأنوتيشن اللي لازم تحطه على الميثود؟",k:[/registerevents/,/@eventhandler|eventhandler/]},
+{l:"easy",q:"شنو الفرق الأساسي بين Spigot و Paper؟ وليش أغلب السيرفرات تستعمل Paper؟",k:[/fork|فورك|مبني|مطور/,/performance|اداء|أداء|تحسين|optimi/]},
+{l:"easy",q:"اكتب كود يرسل رسالة ترحيب لأي لاعب يدخل السيرفر باستخدام {pl}.",k:[/playerjoinevent/,/sendmessage/,/@eventhandler|eventhandler/]},
+{l:"easy",q:"شنو الأمر اللي تبني بيه ملف jar لمشروع Maven؟ وين يطلع الملف؟",k:[/mvn/,/package|install/,/target/]},
+{l:"med",q:"هذا الكود يعطي <code>NullPointerException</code> أحياناً. حلل السبب وصلحه:<pre>Player p = Bukkit.getPlayer(args[0]);\np.sendMessage(\"Hi\");</pre>",k:[/null/,/offline|اوفلاين|أوفلاين|غير متصل|مو موجود|مب موجود/,/args\.length|length|طول/]},
+{l:"med",q:"مبرمج حاط <code>Thread.sleep(5000)</code> داخل Event بالبلقن والسيرفر يهنج. ليش؟ وشنو الحل الصحيح؟",k:[/main thread|الثريد الرئيسي|ثريد الرئيسي|الرئيسي/,/runtasklater|scheduler|bukkitrunnable/,/tick|تك|20/]},
+{l:"med",q:"كيف تسوي ملف config.yml افتراضي للبلقن {pl} وتقرأ منه قيمة نصية ورقمية؟",k:[/savedefaultconfig|saveresource/,/getconfig/,/getstring|getint/]},
+{l:"med",q:"سويت أمر <code>/heal</code> بس يطلع 'Unknown command'. شنو الأسباب المحتملة؟",k:[/plugin\.yml/,/setexecutor|commandexecutor/,/commands/]},
+{l:"med",q:"كيف تمنع اللاعبين من كسر البلوكات بمنطقة معينة؟ وشنو الفرق بين priority و ignoreCancelled؟",k:[/blockbreakevent/,/setcancelled/,/priority/,/ignorecancelled|ignore/]},
+{l:"hard",q:"السيرفر صار عنده TPS = 11 بعد ما ثبتت {pl}. شنو خطواتك لتحديد السبب بالضبط وتصليحه؟",k:[/spark|timings|profiler/,/entit|كيان|مخلوق/,/chunk|تشانك/,/async|عدم تزامن|ثريد/]},
+{l:"hard",q:"بلقن يسوي استعلام MySQL داخل <code>PlayerJoinEvent</code> والسيرفر يتقطع. اشرح الحل الكامل وليش ما تستدعي Bukkit API من ثريد ثاني.",k:[/async|runtaskasynchronously/,/hikari|pool|بول/,/main thread|sync|الرئيسي|runtask\b/,/thread.?safe|مو آمن|غير آمن|race|ConcurrentModification/i]},
+{l:"hard",q:"يطلع <code>ConcurrentModificationException</code> بهالكود. حلل واكتب الحل:<pre>for(Player p : list){ if(p.getHealth()<2) list.remove(p); }</pre>",k:[/iterator/,/removeif|copy|نسخة|new arraylist/,/modif|تعديل|حلقة|loop/]},
+{l:"hard",q:"بعد 3 أيام تشغيل السيرفر يستهلك رام وينهار. عندك static HashMap<Player,Data>. شنو المشكلة وكيف تعالجها؟",k:[/leak|تسريب/,/uuid/,/playerquit|remove|احذف|إزالة/,/gc|garbage|heap|رام/]},
+{l:"hard",q:"سيرفر Bungee/Velocity والناس تدخل بحسابات مزورة وتاخذ OP. اشرح الثغرة والحل الكامل.",k:[/ip.?forward|forwarding/,/firewall|فايروول|iptables|ufw|bind/,/online.?mode/,/secret|token|bungeeguard|توكن/]},
+{l:"ex",q:"لاعب يرسل Packets بكثرة (Book/NBT overflow) ويكرش السيرفر وكل اللاعبين. صمم حماية كاملة: الكشف، الحد، والعقوبة.",k:[/packet|باكيت|باكت/,/rate|limit|حد|throttle|معدل/,/nbt|size|حجم|book/,/kick|ban|طرد|حظر/,/protocollib|packetevents|netty|pipeline/]},
+{l:"ex",q:"سيرفرك تحت هجوم DDoS (L4 + L7). اشرح الفرق وخطة الدفاع من الشبكة إلى البلقن.",k:[/l4|layer ?4|syn|udp|طبقة/,/l7|layer ?7|bot|بوت|handshake|login/,/firewall|iptables|فايروول/,/proxy|tcpshield|ovh|ip.?hidden|إخفاء|خفي/,/throttle|rate|limit|حد/]},
+{l:"ex",q:"أنتي-تشيت يعطي False Positives لفلاي لما اللاعب عنده بنق عالي أو يستعمل Elytra. شنو سبب الغلط وكيف تصلح منطق الكشف؟",k:[/ping|latency|بنق|lag|لاق/,/buffer|threshold|عتبة|بفر|violation/,/elytra|velocity|knockback|تلفيق|exempt|استثناء/,/setback|tick|compensat|تعويض|transaction/]},
+{l:"ex",q:"عندك Race Condition: لاعبين يشترون نفس العنصر مرتين ويتكرر الدوبلكيشن. حلل المشكلة وقدم حل شامل.",k:[/synchronized|lock|قفل|atomic|transaction|ترانزاكشن/,/concurrenthashmap|concurrent|thread/,/main thread|الرئيسي|queue|طابور/,/db|database|قاعدة|unique|constraint/]},
+{l:"ex",q:"عميل يشك إن بلقن مشترياه فيه Backdoor ومشفر (obfuscated). كيف تفحصه بدون ما تنفذه على سيرفر حقيقي؟ اذكر العلامات الخطيرة.",k:[/decompile|jd-gui|recaf|cfr|فك/,/sandbox|vm|معزول|container|docker|offline/,/runtime|exec|processbuilder|urlclassloader|reflection|setop|http|socket/,/hash|virustotal|signature|string|strings/]}
+];
+const AIRX=/as an ai|certainly|here'?s a|i hope this helps|let'?s break|in conclusion|delve|بالتأكيد|إليك|بكل سرور|يسعدني مساعدتك|لا تتردد|\*\*|^#{1,3} |```/im;
+/* التخزين */
+let mem={};
+const ls={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return k in mem?mem[k]:d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){mem[k]=v}}};
+const db=()=>ls.get("sd_db",{results:[],att:{},cheat:[]});
+const save=d=>ls.set("sd_db",d);
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=crypto.getRandomValues(new Uint32Array(1))[0]%(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+function pick(){
+  let seen=ls.get("sd_seen",[]),out=[];
+  for(const l of ["easy","med","hard","ex"]){
+    let all=Q.map((q,i)=>({q,i})).filter(o=>o.q.l===l),un=all.filter(o=>!seen.includes(o.i));
+    if(un.length<2){seen=seen.filter(i=>Q[i].l!==l);un=all}
+    const ch=shuffle(un).slice(0,2);ch.forEach(o=>seen.push(o.i));out.push(...ch.map(o=>o.q));
+  }
+  ls.set("sd_seen",seen);
+  return out.map(q=>({...q,q:q.q.replace(/\{pl\}/g,()=>PL[Math.random()*PL.length|0])}));
+}
+/* كاشف AI */
+function aiScore(t,s){
+  let x=0;const len=t.length,sec=Math.max(1,(s.end-s.start)/1000);
+  if(s.pasted>=25)x+=45;
+  if(len>80&&len/sec>10)x+=35;
+  if(len>60&&s.keys<len*.4)x+=30;
+  if(AIRX.test(t))x+=30;
+  if(s.blur>=2)x+=15;
+  return Math.min(100,x);
+}
+function grade(q,t){
+  t=t.toLowerCase();if(t.trim().length<8)return 0;
+  return q.k.filter(r=>r.test(t)).length/q.k.length;
+}
+/* الحالة */
+let S=null,tab="test",tm=null,adm=false,lang=ls.get("sd_lang","ar");
+const ADMIN_PASS="sd-admin-2026";
+const T={ar:{exam:"🏠 الاختبار",cert:"🏅 المعتمدون",admin:"🛡️ الإدارة",sub:"اختبار الديف المعتمد | شغال 24 ساعة",tot:"إجمالي المحاولات",certd:"ديف معتمد",rate:"نسبة النجاح",chn:"نصابين AI",h:"قدّم على ديف",
+note:"الاختبار 8 أسئلة: سهل (30 ثانية)، متوسط (50 ثانية)، صعب (دقيقة و30 ثانية)، صعب جداً (دقيقتين ونص). الأسئلة عشوائية وما تتكرر. النبذة بدون وقت. فيه كاشف AI، فاكتب بإجابتك أنت. إعادة المحاولة بعد 10 دقايق.",
+nm:"اسمك (ماين كرافت أو ديسكورد)",bio:"نبذة عنك: خبراتك، وين اشتغلت، شنو سيرفرات اشتغلت بيها، شنو سويت (بدون وقت)",go:"ابدأ الاختبار",e1:"اكتب اسمك (حرفين على الأقل).",e2:"النبذة قصيرة، اكتب 40 حرف على الأقل.",e3:"تقدر تعيد المحاولة بعد {n} دقيقة.",
+qn:"سؤال",nx:"التالي",fn:"إنهاء",ans:"اكتب حلك أو تحليلك:",r_cert:"ديف معتمد 🎉",r_pass:"ناجح، بانتظار المراجعة",r_fail:"ما نجحت، حاول بعد 10 دقايق",r_cheat:"انكشف استعمال AI، انحطيت بخانة النصابين",aip:"احتمال استعمال AI",back:"رجوع",pass:"ناجح",none:"ما أحد نجح للحين. كن أول واحد.",
+ret:"عائدين",ret0:"ما أحد عاد 3 مرات.",chl:"الAIs نصابين",ch0:"ما انكشف أحد للحين.",chr:"نصاب AI",l_easy:"سهل",l_med:"متوسط",l_hard:"صعب",l_ex:"صعب جداً",
+pw:"كلمة سر الإدارة",login:"دخول",wrong:"كلمة السر غلط",out:"خروج",ok:"اعتماد",no:"رفض",del:"حذف",rst:"مسح كل البيانات",cf:"متأكد؟",res:"آخر النتائج",warn:"تنبيه: البيانات محفوظة بمتصفح كل شخص فقط، وكلمة السر داخل الملف. للإدارة الحقيقية اربطه بقاعدة بيانات."},
+en:{exam:"🏠 Exam",cert:"🏅 Certified",admin:"🛡️ Admin",sub:"Certified Developer Exam | online 24/7",tot:"Total attempts",certd:"Certified devs",rate:"Pass rate",chn:"AI cheaters",h:"Apply as a dev",
+note:"8 questions: easy (30s), medium (50s), hard (1m30s), very hard (2m30s). Questions are random and never repeat. The bio has no timer. An AI detector is active, so answer in your own words. Retry after 10 minutes. Questions are in Arabic.",
+nm:"Your name (Minecraft or Discord)",bio:"About you: experience, servers you worked on, what you built (no timer)",go:"Start exam",e1:"Enter your name (2+ characters).",e2:"Bio too short, write at least 40 characters.",e3:"You can retry in {n} min.",
+qn:"Question",nx:"Next",fn:"Finish",ans:"Write your fix or analysis:",r_cert:"Certified dev 🎉",r_pass:"Passed, pending review",r_fail:"Failed, retry in 10 minutes",r_cheat:"AI use detected, you were added to the cheaters list",aip:"AI probability",back:"Back",pass:"Passed",none:"Nobody passed yet. Be the first.",
+ret:"Returning",ret0:"Nobody returned 3 times.",chl:"AI cheaters",ch0:"Nobody caught yet.",chr:"AI cheater",l_easy:"Easy",l_med:"Medium",l_hard:"Hard",l_ex:"Very hard",
+pw:"Admin password",login:"Log in",wrong:"Wrong password",out:"Log out",ok:"Certify",no:"Reject",del:"Delete",rst:"Wipe all data",cf:"Sure?",res:"Latest results",warn:"Note: data lives in each visitor's browser and the password is inside the file. For real admin, connect a database."}};
+const t=k=>T[lang][k]||k;
+function setLang(){document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr";$("#sub").textContent=t("sub");$("#lg").textContent=lang==="ar"?"EN":"عربي"}
+$("#lg").onclick=()=>{if(S&&S.phase==="q")return;lang=lang==="ar"?"en":"ar";ls.set("sd_lang",lang);render()};
+function nav(){setLang();$("#nav").innerHTML=[["test","exam"],["board","cert"],["admin","admin"]].map(([k,n])=>`<button class="${k===tab?"on":""}" data-k="${k}">${t(n)}</button>`).join("");
+  $("#nav").querySelectorAll("button").forEach(b=>b.onclick=()=>{if(S&&S.phase==="q")return;tab=b.dataset.k;render()})}
+function render(){nav();({test:vTest,board:vBoard,admin:vAdmin})[tab]()}
+function stats(){const d=db(),r=d.results,p=r.filter(x=>x.st==="cert"||x.st==="pass").length;
+  return `<div class="stats"><div class="stat"><b>${r.length}</b><span>${t("tot")}</span></div><div class="stat"><b>${r.filter(x=>x.st==="cert").length}</b><span>${t("certd")}</span></div><div class="stat"><b>${r.length?Math.round(p/r.length*100):0}%</b><span>${t("rate")}</span></div><div class="stat"><b>${d.cheat.length}</b><span>${t("chn")}</span></div></div>`}
+function vTest(){
+  if(S&&S.phase==="q")return showQ();
+  if(S&&S.phase==="done")return showDone();
+  $("#view").innerHTML=stats()+`<div class="card"><h2 style="margin-top:0">${t("h")}</h2><p class="note">${t("note")}</p>
+  <label for="nm">${t("nm")}</label><input id="nm" maxlength="24" autocomplete="off">
+  <label for="bio">${t("bio")}</label><textarea id="bio"></textarea>
+  <div id="err" class="bad" style="margin-top:8px;font-size:13px"></div><button class="btn" id="go">${t("go")}</button></div>`;
+  $("#go").onclick=start;
+}
+function start(){
+  const name=$("#nm").value.trim(),bio=$("#bio").value.trim(),e=$("#err");
+  if(name.length<2)return e.textContent=t("e1");
+  if(bio.length<40)return e.textContent=t("e2");
+  const d=db(),key=name.toLowerCase(),a=d.att[key]||{n:0,last:0,name},last=Math.max(a.last,ls.get("sd_dev",0)),left=COOL-(Date.now()-last);
+  if(left>0)return e.textContent=t("e3").replace("{n}",Math.ceil(left/60000));
+  a.n++;a.last=Date.now();a.name=name;d.att[key]=a;save(d);ls.set("sd_dev",Date.now());
+  const bs={pasted:bioPaste,keys:bioKeys,start:bioT0||Date.now()-60000,end:Date.now(),blur:0};
+  S={phase:"q",name,bio,qs:pick(),i:0,ans:[],ai:[aiScore(bio,bs)],att:a.n};
+  showQ();
+}
+let bioPaste=0,bioKeys=0,bioT0=0;
+document.addEventListener("paste",e=>{if(e.target.id==="bio")bioPaste+=(e.clipboardData.getData("text")||"").length});
+document.addEventListener("keydown",e=>{if(e.target.id==="bio"){bioKeys++;if(!bioT0)bioT0=Date.now()}});
+window.addEventListener("blur",()=>{if(S&&S.cur)S.cur.blur++});
+function showQ(){
+  clearInterval(tm);const q=S.qs[S.i],L=LV[q.l],tot=L.t;let left=tot;
+  S.cur={pasted:0,keys:0,blur:0,start:Date.now()};
+  $("#view").innerHTML=`<div class="card"><div class="top"><span class="tag t-${q.l}">${t("l_"+q.l)} | ${t("qn")} ${S.i+1}/8</span><span class="clock" id="ck"></span></div>
+  <div class="bar"><i id="br"></i></div><div class="q">${q.q}</div>
+  <label for="an">${t("ans")}</label><textarea id="an" autocomplete="off" spellcheck="false"></textarea>
+  <button class="btn" id="nx">${S.i===7?t("fn"):t("nx")}</button></div>`;
+  const ta=$("#an");ta.focus();
+  ta.addEventListener("paste",e=>S.cur.pasted+=(e.clipboardData.getData("text")||"").length);
+  ta.addEventListener("keydown",()=>S.cur.keys++);
+  const tick=()=>{$("#ck").textContent=String(left/60|0).padStart(2,"0")+":"+String(left%60).padStart(2,"0");$("#ck").className="clock"+(left<=10?" low":"");$("#br").style.width=(left/tot*100)+"%"};
+  tick();let done=false;
+  const fin=()=>{if(done)return;done=true;clearInterval(tm);S.cur.end=Date.now();const v=ta.value;
+    S.ans.push({sc:grade(q,v),w:L.w});S.ai.push(aiScore(v,S.cur));S.i++;S.i<8?showQ():finish()};
+  tm=setInterval(()=>{left--;tick();if(left<=0)fin()},1000);
+  $("#nx").onclick=fin;
+}
+function finish(){
+  const d=db(),max=S.ans.reduce((a,x)=>a+x.w,0),got=S.ans.reduce((a,x)=>a+x.sc*x.w,0),pct=Math.round(got/max*100);
+  const mx=Math.max(...S.ai),avg=S.ai.reduce((a,b)=>a+b,0)/S.ai.length,isAI=mx>=70||avg>=50;
+  const st=isAI?"cheat":pct>=CERT?"cert":pct>=PASS?"pass":"fail";
+  d.results.push({name:S.name,pct,st,ai:Math.round(avg),d:Date.now()});
+  if(isAI&&!d.cheat.includes(S.name))d.cheat.push(S.name);
+  save(d);S.phase="done";S.res={pct,st,avg:Math.round(avg)};tab="test";render();
+}
+function showDone(){
+  const r=S.res,c={cert:"cert",pass:"pass",fail:"bad",cheat:"bad"}[r.st];
+  $("#view").innerHTML=`<div class="card" style="text-align:center"><h2 class="${c}">${t("r_"+r.st)}</h2><div class="clock" style="font-size:54px">${r.pct}%</div>
+  <p class="note">${t("aip")}: ${r.avg}%</p><button class="btn" id="bk">${t("back")}</button></div>`;
+  $("#bk").onclick=()=>{S=null;bioPaste=bioKeys=bioT0=0;render()};
+}
+function vBoard(){
+  const d=db(),best={};d.results.filter(r=>r.st==="cert"||r.st==="pass").forEach(r=>{const k=r.name.toLowerCase();if(!best[k]||best[k].pct<r.pct)best[k]=r});
+  const l=Object.values(best).sort((a,b)=>b.pct-a.pct),rt=Object.values(d.att).filter(a=>a.n>=3).sort((a,b)=>b.n-a.n);
+  $("#view").innerHTML=stats()+`<div class="card">${l.length?l.map((r,i)=>`<div class="row"><span>${i+1}. ${esc(r.name)}</span><span><span class="tag ${r.st==="cert"?"t-med":"t-easy"}">${r.st==="cert"?t("certd"):t("pass")}</span> <span class="pct ${r.st==="cert"?"cert":"pass"}">${r.pct}%</span></span></div>`).join(""):`<div class="empty">${t("none")}</div>`}</div>
+  <div class="card"><h3 style="margin-top:0">${t("ret")}</h3>${rt.length?rt.map(a=>`<div class="row"><span>${esc(a.name)}</span><span class="pct" style="color:var(--amber)">${a.n}x</span></div>`).join(""):`<div class="empty">${t("ret0")}</div>`}</div>
+  <div class="card"><h3 style="margin-top:0">${t("chl")}</h3>${d.cheat.length?d.cheat.map(n=>`<div class="row"><span>${esc(n)}</span><span class="tag t-ex">${t("chr")}</span></div>`).join(""):`<div class="empty">${t("ch0")}</div>`}</div>`;
+}
+function vAdmin(){
+  if(!adm){$("#view").innerHTML=`<div class="card"><label for="pw">${t("pw")}</label><input id="pw" type="password" autocomplete="off"><div id="er" class="bad" style="margin-top:8px;font-size:13px"></div><button class="btn" id="li">${t("login")}</button><p class="note">${t("warn")}</p></div>`;
+    $("#li").onclick=()=>{if($("#pw").value===ADMIN_PASS){adm=true;vAdmin()}else $("#er").textContent=t("wrong")};return}
+  const d=db(),l=d.results.map((r,i)=>({...r,i})).reverse().slice(0,40),sc={cert:"cert",pass:"pass",fail:"bad",cheat:"bad"};
+  $("#view").innerHTML=stats()+`<div class="card"><div class="top"><h3 style="margin:0">${t("res")}</h3><button class="btn" style="margin:0;padding:8px 14px" id="lo">${t("out")}</button></div>
+  ${l.map(r=>`<div class="row" style="flex-wrap:wrap"><span>${esc(r.name)} <span class="note">AI ${r.ai}%</span></span><span class="pct ${sc[r.st]}">${r.pct}% ${r.st}</span>
+  <span><button class="btn" style="margin:0;padding:5px 10px" data-a="ok" data-i="${r.i}">${t("ok")}</button> <button class="btn" style="margin:0;padding:5px 10px;background:#471218" data-a="no" data-i="${r.i}">${t("no")}</button> <button class="btn" style="margin:0;padding:5px 10px;background:#1b2440" data-a="del" data-i="${r.i}">${t("del")}</button></span></div>`).join("")}
+  <button class="btn" style="background:#7f1d1d" id="rs">${t("rst")}</button></div>`;
+  $("#lo").onclick=()=>{adm=false;vAdmin()};
+  $("#rs").onclick=()=>{if(confirm(t("cf"))){save({results:[],att:{},cheat:[]});ls.set("sd_seen",[]);vAdmin()}};
+  $("#view").querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>{const d=db(),i=+b.dataset.i,a=b.dataset.a;
+    if(a==="del")d.results.splice(i,1);else d.results[i].st=a==="ok"?"cert":"fail";save(d);vAdmin()});
+}
+render();
+</script>
+</body>
+</html>
