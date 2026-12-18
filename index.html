@@ -3,9 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
 <title>SceruityDevelopers | Certified Developer Exam</title>
 <style>
-:root{--bg:#04060c;--panel:#0b1220;--line:#16264a;--blue:#2f7bff;--cyan:#22d3ee;--violet:#8b5cf6;--green:#22c55e;--red:#ef4444;--amber:#f59e0b;--tx:#e6edff;--mut:#7f8db0}
+:root{--bg:#03050f;--panel:#0a1226;--line:#1a2a55;--blue:#2563ff;--cyan:#00e5ff;--violet:#a855f7;--green:#34d399;--red:#fb4b5f;--amber:#fbbf24;--tx:#e8eeff;--mut:#8493b8}
 *{box-sizing:border-box}
 html,body{margin:0}
 body{background:var(--bg);color:var(--tx);font-family:"Segoe UI",Tahoma,system-ui,sans-serif;min-height:100vh;
@@ -123,7 +124,7 @@ function grade(q,t){
 }
 /* الحالة */
 let S=null,tab="test",tm=null,adm=false,lang=ls.get("sd_lang","ar");
-const ADMIN_PASS="sd-admin-2026";
+const HASH=["d4a26a4e75d79fb9f750fbd45bf3a00faa58c75f9d264197f07e2981138e0738","84d644a796e1c93a60408a79120a0ba7f87ea475ff3c52cea431607d850e024a"];
 const T={ar:{exam:"🏠 الاختبار",cert:"🏅 المعتمدون",admin:"🛡️ الإدارة",sub:"اختبار الديف المعتمد | شغال 24 ساعة",tot:"إجمالي المحاولات",certd:"ديف معتمد",rate:"نسبة النجاح",chn:"نصابين AI",h:"قدّم على ديف",
 note:"الاختبار 8 أسئلة: سهل (30 ثانية)، متوسط (50 ثانية)، صعب (دقيقة و30 ثانية)، صعب جداً (دقيقتين ونص). الأسئلة عشوائية وما تتكرر. النبذة بدون وقت. فيه كاشف AI، فاكتب بإجابتك أنت. إعادة المحاولة بعد 10 دقايق.",
 nm:"اسمك (ماين كرافت أو ديسكورد)",bio:"نبذة عنك: خبراتك، وين اشتغلت، شنو سيرفرات اشتغلت بيها، شنو سويت (بدون وقت)",go:"ابدأ الاختبار",e1:"اكتب اسمك (حرفين على الأقل).",e2:"النبذة قصيرة، اكتب 40 حرف على الأقل.",e3:"تقدر تعيد المحاولة بعد {n} دقيقة.",
@@ -136,6 +137,8 @@ nm:"Your name (Minecraft or Discord)",bio:"About you: experience, servers you wo
 qn:"Question",nx:"Next",fn:"Finish",ans:"Write your fix or analysis:",r_cert:"Certified dev 🎉",r_pass:"Passed, pending review",r_fail:"Failed, retry in 10 minutes",r_cheat:"AI use detected, you were added to the cheaters list",aip:"AI probability",back:"Back",pass:"Passed",none:"Nobody passed yet. Be the first.",
 ret:"Returning",ret0:"Nobody returned 3 times.",chl:"AI cheaters",ch0:"Nobody caught yet.",chr:"AI cheater",l_easy:"Easy",l_med:"Medium",l_hard:"Hard",l_ex:"Very hard",
 pw:"Admin password",login:"Log in",wrong:"Wrong password",out:"Log out",ok:"Certify",no:"Reject",del:"Delete",rst:"Wipe all data",cf:"Sure?",res:"Latest results",warn:"Note: data lives in each visitor's browser and the password is inside the file. For real admin, connect a database."}};
+Object.assign(T.ar,{mine:"نتيجتك الأخيرة",ban:"محظور بسبب محاولات خاطئة، حاول بعد {n} دقيقة.",view:"التقديم",bl:"النبذة",warn:"تنبيه: البيانات محفوظة بمتصفحك فقط، وكلمة السر محمية بتشفير. للإدارة من أي جهاز اربطه بقاعدة بيانات.",hid:"ما تظهر نتيجتك لأحد غيرك. المعتمدين يظهرون بعد موافقة الإدارة."});
+Object.assign(T.en,{mine:"Your last result",ban:"Locked after wrong attempts, try again in {n} min.",view:"Application",bl:"Bio",warn:"Note: data lives in your browser only and the password is hashed. For admin from any device, connect a database.",hid:"Your result is private. Certified devs appear after admin approval."});
 const t=k=>T[lang][k]||k;
 function setLang(){document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr";$("#sub").textContent=t("sub");$("#lg").textContent=lang==="ar"?"EN":"عربي"}
 $("#lg").onclick=()=>{if(S&&S.phase==="q")return;lang=lang==="ar"?"en":"ar";ls.set("sd_lang",lang);render()};
@@ -147,7 +150,8 @@ function stats(){const d=db(),r=d.results,p=r.filter(x=>x.st==="cert"||x.st==="p
 function vTest(){
   if(S&&S.phase==="q")return showQ();
   if(S&&S.phase==="done")return showDone();
-  $("#view").innerHTML=stats()+`<div class="card"><h2 style="margin-top:0">${t("h")}</h2><p class="note">${t("note")}</p>
+  const me=ls.get("sd_mine",null);
+  $("#view").innerHTML=stats()+(me?`<div class="card"><b>${t("mine")}:</b> ${esc(me.name)} <span class="pct ${{cert:"cert",pass:"pass"}[me.st]||"bad"}">${me.pct}%</span> <span class="note">${t("r_"+me.st)}</span><p class="note">${t("hid")}</p></div>`:"")+`<div class="card"><h2 style="margin-top:0">${t("h")}</h2><p class="note">${t("note")}</p>
   <label for="nm">${t("nm")}</label><input id="nm" maxlength="24" autocomplete="off">
   <label for="bio">${t("bio")}</label><textarea id="bio"></textarea>
   <div id="err" class="bad" style="margin-top:8px;font-size:13px"></div><button class="btn" id="go">${t("go")}</button></div>`;
@@ -181,7 +185,7 @@ function showQ(){
   const tick=()=>{$("#ck").textContent=String(left/60|0).padStart(2,"0")+":"+String(left%60).padStart(2,"0");$("#ck").className="clock"+(left<=10?" low":"");$("#br").style.width=(left/tot*100)+"%"};
   tick();let done=false;
   const fin=()=>{if(done)return;done=true;clearInterval(tm);S.cur.end=Date.now();const v=ta.value;
-    S.ans.push({sc:grade(q,v),w:L.w});S.ai.push(aiScore(v,S.cur));S.i++;S.i<8?showQ():finish()};
+    S.ans.push({sc:grade(q,v),w:L.w,q:q.q.replace(/<[^>]*>/g,""),t:v});S.ai.push(aiScore(v,S.cur));S.i++;S.i<8?showQ():finish()};
   tm=setInterval(()=>{left--;tick();if(left<=0)fin()},1000);
   $("#nx").onclick=fin;
 }
@@ -189,7 +193,7 @@ function finish(){
   const d=db(),max=S.ans.reduce((a,x)=>a+x.w,0),got=S.ans.reduce((a,x)=>a+x.sc*x.w,0),pct=Math.round(got/max*100);
   const mx=Math.max(...S.ai),avg=S.ai.reduce((a,b)=>a+b,0)/S.ai.length,isAI=mx>=70||avg>=50;
   const st=isAI?"cheat":pct>=CERT?"cert":pct>=PASS?"pass":"fail";
-  d.results.push({name:S.name,pct,st,ai:Math.round(avg),d:Date.now()});
+  d.results.push({name:S.name,pct,st,ai:Math.round(avg),d:Date.now(),bio:S.bio,ans:S.ans,ap:false});ls.set("sd_mine",{name:S.name,pct,st});
   if(isAI&&!d.cheat.includes(S.name))d.cheat.push(S.name);
   save(d);S.phase="done";S.res={pct,st,avg:Math.round(avg)};tab="test";render();
 }
@@ -200,24 +204,36 @@ function showDone(){
   $("#bk").onclick=()=>{S=null;bioPaste=bioKeys=bioT0=0;render()};
 }
 function vBoard(){
-  const d=db(),best={};d.results.filter(r=>r.st==="cert"||r.st==="pass").forEach(r=>{const k=r.name.toLowerCase();if(!best[k]||best[k].pct<r.pct)best[k]=r});
-  const l=Object.values(best).sort((a,b)=>b.pct-a.pct),rt=Object.values(d.att).filter(a=>a.n>=3).sort((a,b)=>b.n-a.n);
-  $("#view").innerHTML=stats()+`<div class="card">${l.length?l.map((r,i)=>`<div class="row"><span>${i+1}. ${esc(r.name)}</span><span><span class="tag ${r.st==="cert"?"t-med":"t-easy"}">${r.st==="cert"?t("certd"):t("pass")}</span> <span class="pct ${r.st==="cert"?"cert":"pass"}">${r.pct}%</span></span></div>`).join(""):`<div class="empty">${t("none")}</div>`}</div>
+  const best={};db().results.filter(r=>r.ap&&r.st==="cert").forEach(r=>{const k=r.name.toLowerCase();if(!best[k]||best[k].pct<r.pct)best[k]=r});
+  const l=Object.values(best).sort((a,b)=>b.pct-a.pct);
+  $("#view").innerHTML=stats()+`<div class="card">${l.length?l.map((r,i)=>`<div class="row"><span>${i+1}. ${esc(r.name)}</span><span><span class="tag t-med">${t("certd")}</span> <span class="pct cert">${r.pct}%</span></span></div>`).join(""):`<div class="empty">${t("none")}</div>`}</div>`;
+}
+async function sha(x){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(x));return[...new Uint8Array(b)].map(v=>v.toString(16).padStart(2,"0")).join("")}
+let openI=-1;
+function vAdmin(){
+  if(!adm){const b0=ls.get("sd_ban",{n:0,u:0}),bl=Math.max(0,b0.u-Date.now());
+    $("#view").innerHTML=`<div class="card">${bl?`<div class="bad">${t("ban").replace("{n}",Math.ceil(bl/60000))}</div>`:`<label for="pw">${t("pw")}</label><input id="pw" type="password" autocomplete="off"><div id="er" class="bad" style="margin-top:8px;font-size:13px"></div><button class="btn" id="li">${t("login")}</button>`}<p class="note">${t("warn")}</p></div>`;
+    if(bl)return;
+    $("#li").onclick=async()=>{const b=ls.get("sd_ban",{n:0,u:0});if(Date.now()<b.u)return vAdmin();
+      let h="";try{h=await sha($("#pw").value.trim())}catch(e){}
+      if(HASH.includes(h)){ls.set("sd_ban",{n:0,u:0});adm=true;vAdmin()}
+      else{b.n++;if(b.n>=3){b.u=Date.now()+30*60000;b.n=0}ls.set("sd_ban",b);b.u>Date.now()?vAdmin():$("#er").textContent=t("wrong")+" ("+(3-b.n)+")"}};
+    return}
+  const d=db(),l=d.results.map((r,i)=>({...r,i})).reverse().slice(0,40),sc={cert:"cert",pass:"pass",fail:"bad",cheat:"bad"},bt="margin:0;padding:5px 10px";
+  const rt=Object.values(d.att).filter(a=>a.n>=3);
+  $("#view").innerHTML=stats()+`<div class="card"><div class="top"><h3 style="margin:0">${t("res")}</h3><button class="btn" style="margin:0;padding:8px 14px" id="lo">${t("out")}</button></div>
+  ${l.map(r=>`<div class="row" style="flex-wrap:wrap"><span>${esc(r.name)} <span class="note">AI ${r.ai}%${r.ap?" ✔":""}</span></span><span class="pct ${sc[r.st]}">${r.pct}% ${r.st}</span>
+  <span><button class="btn" style="${bt}" data-a="vw" data-i="${r.i}">${t("view")}</button> <button class="btn" style="${bt}" data-a="ok" data-i="${r.i}">${t("ok")}</button> <button class="btn" style="${bt};background:#471218" data-a="no" data-i="${r.i}">${t("no")}</button> <button class="btn" style="${bt};background:#1b2440" data-a="del" data-i="${r.i}">${t("del")}</button></span>
+  ${openI===r.i?`<div style="width:100%"><p class="note"><b>${t("bl")}:</b> ${esc(r.bio||"")}</p>${(r.ans||[]).map((a,n)=>`<p class="note"><b>${n+1}. ${esc(a.q)}</b><br>${esc(a.t||"-")} <span class="pct">(${Math.round(a.sc*100)}%)</span></p>`).join("")}</div>`:""}</div>`).join("")}
+  <button class="btn" style="background:#7f1d1d" id="rs">${t("rst")}</button></div>
   <div class="card"><h3 style="margin-top:0">${t("ret")}</h3>${rt.length?rt.map(a=>`<div class="row"><span>${esc(a.name)}</span><span class="pct" style="color:var(--amber)">${a.n}x</span></div>`).join(""):`<div class="empty">${t("ret0")}</div>`}</div>
   <div class="card"><h3 style="margin-top:0">${t("chl")}</h3>${d.cheat.length?d.cheat.map(n=>`<div class="row"><span>${esc(n)}</span><span class="tag t-ex">${t("chr")}</span></div>`).join(""):`<div class="empty">${t("ch0")}</div>`}</div>`;
-}
-function vAdmin(){
-  if(!adm){$("#view").innerHTML=`<div class="card"><label for="pw">${t("pw")}</label><input id="pw" type="password" autocomplete="off"><div id="er" class="bad" style="margin-top:8px;font-size:13px"></div><button class="btn" id="li">${t("login")}</button><p class="note">${t("warn")}</p></div>`;
-    $("#li").onclick=()=>{if($("#pw").value===ADMIN_PASS){adm=true;vAdmin()}else $("#er").textContent=t("wrong")};return}
-  const d=db(),l=d.results.map((r,i)=>({...r,i})).reverse().slice(0,40),sc={cert:"cert",pass:"pass",fail:"bad",cheat:"bad"};
-  $("#view").innerHTML=stats()+`<div class="card"><div class="top"><h3 style="margin:0">${t("res")}</h3><button class="btn" style="margin:0;padding:8px 14px" id="lo">${t("out")}</button></div>
-  ${l.map(r=>`<div class="row" style="flex-wrap:wrap"><span>${esc(r.name)} <span class="note">AI ${r.ai}%</span></span><span class="pct ${sc[r.st]}">${r.pct}% ${r.st}</span>
-  <span><button class="btn" style="margin:0;padding:5px 10px" data-a="ok" data-i="${r.i}">${t("ok")}</button> <button class="btn" style="margin:0;padding:5px 10px;background:#471218" data-a="no" data-i="${r.i}">${t("no")}</button> <button class="btn" style="margin:0;padding:5px 10px;background:#1b2440" data-a="del" data-i="${r.i}">${t("del")}</button></span></div>`).join("")}
-  <button class="btn" style="background:#7f1d1d" id="rs">${t("rst")}</button></div>`;
   $("#lo").onclick=()=>{adm=false;vAdmin()};
   $("#rs").onclick=()=>{if(confirm(t("cf"))){save({results:[],att:{},cheat:[]});ls.set("sd_seen",[]);vAdmin()}};
   $("#view").querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>{const d=db(),i=+b.dataset.i,a=b.dataset.a;
-    if(a==="del")d.results.splice(i,1);else d.results[i].st=a==="ok"?"cert":"fail";save(d);vAdmin()});
+    if(a==="vw"){openI=openI===i?-1:i;return vAdmin()}
+    if(a==="del")d.results.splice(i,1);else if(a==="ok"){d.results[i].st="cert";d.results[i].ap=true}else{d.results[i].st="fail";d.results[i].ap=false}
+    save(d);vAdmin()});
 }
 render();
 </script>
